@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JV MonitorPro • Controle de Atletas & Fisioterapia (João Vitor)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- TELA DE ENTRADA / APRESENTAÇÃO DO JOÃO VITOR -->
+  <section id="welcome-screen" class="welcome-screen hidden">
+    <div class="welcome-card">
+      <div class="welcome-top">
+        <div class="jv-crest">JV</div>
+        <div>
+          <div style="font-size:12.5px;color:#38bdf8;font-weight:800;letter-spacing:0.4px;text-transform:uppercase;">
+            Maceió • Alagoas | Acompanhamento Presencial & Consultoria
+          </div>
+          <h1 style="font-size:22px;font-weight:900;margin-top:2px;">João Vitor — Performance & Fisioterapia</h1>
+          <div class="welcome-badges">
+            <span class="badge-cred highlight">🎓 Educação Física</span>
+            <span class="badge-cred highlight">🩹 Fisioterapia Esportiva</span>
+            <span class="badge-cred">🏋️ Musculação & Emagrecimento</span>
+            <span class="badge-cred">🏃 Corrida</span>
+            <span class="badge-cred">⚽🏀 Futebol & Basquete</span>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="welcome-headline">
+        Gestão inteligente por cores: <span>quem tem aula hoje ou dificuldade fica em vermelho</span> até ser atendido.
+      </h2>
+      <p class="welcome-desc">
+        Da reabilitação articular ao alto rendimento em quadra, campo, pista ou academia. Conforme o João Vitor atende, ajusta dor ou conclui o treino do dia, o card muda de cor automaticamente e vai para o final da fila.
+      </p>
+
+      <div class="welcome-pillars">
+        <div class="pillar-box">
+          <h4>🔴 Semáforo Vivo de Atenção</h4>
+          <p>Vermelho para aula do dia ou dificuldade/dor; Laranja para avisos/renovação; Verde após o check-out no fim da fila.</p>
+        </div>
+        <div class="pillar-box">
+          <h4>🩹 Ed. Física + Fisio Juntas</h4>
+          <p>Escala de dor articular (0–10), alertas de lesão e histórico clínico estampados direto no card.</p>
+        </div>
+        <div class="pillar-box">
+          <h4>📱 Alta Densidade no Celular</h4>
+          <p>Visualize 2 ou 3 atletas lado a lado no mobile com foto real, horário da sessão e check-out em 1 toque.</p>
+        </div>
+      </div>
+
+      <div class="welcome-actions">
+        <button class="btn-enter-main" onclick="toggleWelcomeScreen(false)">
+          Entrar no Painel de Controle →
+        </button>
+        <button class="btn-enter-sec" onclick="toggleWelcomeScreen(false); toggleMobileSim(true);">
+          📱 Abrir Direto na Visão Celular
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAINEL PRINCIPAL COM CORES DINÂMICAS POR ATENÇÃO -->
+  <div id="app-shell">
+    <header class="top-header">
+      <div class="header-inner">
+        <div class="header-row-main">
+          <div class="brand-block" onclick="toggleWelcomeScreen(true)" title="Clique para ver a Tela de Entrada">
+            <div class="brand-avatar">JV</div>
+            <div>
+              <div class="brand-title">
+                João Vitor
+                <span style="font-size:11px;color:#38bdf8;font-weight:800;">MonitorPro</span>
+              </div>
+              <div class="brand-sub">
+                <span class="mini-tag edfis">Ed. Física</span>
+                <span class="mini-tag fisio">Fisioterapia</span>
+                <span class="mini-tag city">📍 Maceió</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input
+              id="search-input"
+              class="search-input"
+              type="text"
+              placeholder="Buscar atleta, horário de hoje, modalidade ou dificuldade (ex: joelho, corrida, 18:00)..."
+            />
+            <span class="search-kbd">/</span>
+          </div>
+
+          <div class="header-actions">
+            <button id="btn-sim-mobile" class="btn-top secondary" onclick="toggleMobileSim()" title="Ver exatamente como fica na tela do celular sem precisar do F12">
+              📱 Ver Mobile
+            </button>
+            <button class="btn-top secondary" onclick="toggleWelcomeScreen(true)">
+              👋 Entrada
+            </button>
+            <button class="btn-top primary" onclick="openNewAthleteModal()">
+              + Novo Atleta
+            </button>
+          </div>
+        </div>
+
+        <!-- Pílulas de Semáforo / Radar Diário -->
+        <div id="radar-row" class="header-radar-row"></div>
+      </div>
+    </header>
+
+    <main class="main-wrap">
+      <!-- Pílulas de Modalidade -->
+      <div id="modality-bar" class="modality-bar"></div>
+
+      <!-- Legenda Dinâmica de Cores por Atenção -->
+      <div class="attention-legend">
+        <span class="legend-title">🎨 Cor automática por atenção:</span>
+        <span class="legend-item"><i class="swatch red"></i> <strong>Vermelho:</strong> Aula hoje ou dificuldade/dor</span>
+        <span class="legend-item"><i class="swatch orange"></i> <strong>Laranja:</strong> Renovação / ficha vencendo</span>
+        <span class="legend-item"><i class="swatch blue"></i> <strong>Azul:</strong> Descanso / sem pendência</span>
+        <span class="legend-item"><i class="swatch green"></i> <strong>Verde:</strong> Treinou hoje (Fim da fila)</span>
+      </div>
+
+      <!-- Barra de contagem + densidade mobile -->
+      <div class="toolbar-row">
+        <div id="results-count" class="count-label">Carregando fila de atletas...</div>
+        <div class="toolbar-controls">
+          <button id="btn-density" class="ctrl-chip" onclick="toggleDensity()">
+            📱 Densidade: Padrão (2x Mobile)
+          </button>
+          <button class="ctrl-chip" onclick="resetDemoDay()">
+            🔄 Resetar Dia
+          </button>
+        </div>
+      </div>
+
+      <!-- CARROSSEL DE ATENÇÃO IMEDIATA (VERMELHOS & LARANJAS) -->
+      <section class="showcase-box">
+        <div class="showcase-header">
+          <div class="showcase-title">
+            <span>🚨 Atenção Imediata — Aulas de Hoje & Dificuldades</span>
+            <span id="priority-badge" class="urgent-badge">0 aguardando</span>
+          </div>
+          <div class="carousel-nav">
+            <button class="nav-circle" onclick="scrollCarousel(-1)" aria-label="Anterior">‹</button>
+            <button class="nav-circle" onclick="scrollCarousel(1)" aria-label="Próximo">›</button>
+          </div>
+        </div>
+        <div id="priority-carousel" class="carousel-track"></div>
+      </section>
+
+      <!-- GRADE COMPLETA DE ALTA DENSIDADE -->
+      <div class="section-heading">
+        <h2>📋 Fila Completa de Gestão • Cores Mudam Conforme o Atendimento</h2>
+        <span class="queue-hint">Deu <strong>✓ Check-out</strong>? O card fica <strong>Verde</strong> e desce pro final da fila • Clique na foto para resolver dificuldades</span>
+      </div>
+      <section id="athletes-grid" class="athletes-grid"></section>
+    </main>
+  </div>
+
+  <!-- MODAL PRONTUÁRIO 360° DO ATLETA -->
+  <div id="dossier-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeDossier()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div id="dossier-title" style="font-size:15px;font-weight:800;">Prontuário do Atleta</div>
+        <button class="modal-close" onclick="closeDossier()">✕</button>
+      </div>
+      <div id="dossier-body" class="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- MODAL NOVO ATLETA (COM FOTO REAL OU UPLOAD) -->
+  <div id="new-athlete-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeNewAthleteModal()">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-head">
+        <div style="font-size:15px;font-weight:800;">+ Cadastrar Atleta na Fila</div>
+        <button class="modal-close" onclick="closeNewAthleteModal()">✕</button>
+      </div>
+      <form class="modal-content" onsubmit="handleCreateAthlete(event)">
+        <div class="form-group">
+          <label>Nome do Aluno / Atleta *</label>
+          <input id="na-name" class="form-input" required placeholder="Ex: Lucas Rocha" />
+        </div>
+        <div class="form-group">
+          <label>Foto do Atleta (opcional — enviar do celular/PC)</label>
+          <input id="na-photo" type="file" accept="image/*" class="form-input" />
+        </div>
+        <div class="form-group">
+          <label>Modalidade</label>
+          <select id="na-mod" class="form-input">
+            <option value="Musculação">🏋️ Musculação</option>
+            <option value="Corrida">🏃 Corrida</option>
+            <option value="Emagrecimento">🔥 Emagrecimento</option>
+            <option value="Futebol">⚽ Futebol</option>
+            <option value="Basquete">🏀 Basquete</option>
+            <option value="Fisioterapia">🩹 Fisioterapia</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tem aula hoje?</label>
+          <select id="na-today" class="form-input">
+            <option value="yes">🔴 Sim — Aula hoje (Fica Vermelho na frente)</option>
+            <option value="no">🔵 Não — Descanso / Outro dia</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Horário / Próxima Sessão</label>
+          <input id="na-time" class="form-input" placeholder="Ex: 18:30" value="18:30" />
+        </div>
+        <div class="form-group">
+          <label>Treino / Sessão Prevista</label>
+          <input id="na-workout" class="form-input" placeholder="Ex: Treino A - Força Inferior + Core" />
+        </div>
+        <div class="form-group">
+          <label>Dificuldade, Dor ou Pendência (opcional)</label>
+          <input id="na-pend" class="form-input" placeholder="Ex: Dor no joelho / Dificuldade no agachamento" />
+        </div>
+        <button type="submit" class="btn-enter-main" style="width:100%;border-radius:10px;">
+          Adicionar à Fila do João Vitor
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
